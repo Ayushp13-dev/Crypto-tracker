@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobile Crypto Watchlist</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef2f6;
+        --panel: #ffffff;
+        --panel-soft: #f8fafc;
+        --field-bg: #ffffff;
+        --field-border: #cbd5e1;
+        --dark-panel: #ffffff;
+        --dark-card: #f8fafc;
+        --dark-line: #d7dde5;
+        --text: #17202a;
+        --muted: #667085;
+        --dark-text: #17202a;
+        --dark-muted: #667085;
+        --line: #d7dde5;
+        --accent: #0f766e;
+        --accent-dark: #115e59;
+        --danger: #c2410c;
+        --green: #15803d;
+        --red: #b42318;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #070b12;
+        --panel: #101828;
+        --panel-soft: #182230;
+        --field-bg: #0f172a;
+        --field-border: #334155;
+        --dark-panel: #101828;
+        --dark-card: #182230;
+        --dark-line: #263244;
+        --text: #f8fafc;
+        --muted: #98a2b3;
+        --dark-text: #f8fafc;
+        --dark-muted: #98a2b3;
+        --line: #263244;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 180ms ease, color 180ms ease;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        width: min(100% - 20px, 520px);
+        margin: 0 auto;
+        padding: 18px 0 28px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .top-actions {
+        display: grid;
+        gap: 8px;
+        width: 116px;
+      }
+
+      .theme-field {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        margin: 0 0 5px;
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .panel,
+      .coin-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      input,
+      select,
+      button {
+        width: 100%;
+        height: 46px;
+        border-radius: 6px;
+      }
+
+      input,
+      select {
+        border: 1px solid var(--field-border);
+        background: var(--field-bg);
+        color: var(--text);
+        outline: none;
+      }
+
+      input {
+        padding: 0 12px;
+        text-transform: uppercase;
+      }
+
+      select {
+        padding: 0 10px;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      button {
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        font-weight: 850;
+        padding: 0 14px;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      button:disabled {
+        cursor: progress;
+        opacity: 0.72;
+      }
+
+      .refresh-button {
+        min-width: 92px;
+        background: #111827;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 104px;
+        gap: 10px;
+      }
+
+      .add-button {
+        margin-top: 10px;
+      }
+
+      .hint,
+      .meta {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .hint {
+        margin: 9px 0 0;
+      }
+
+      .status {
+        display: grid;
+        gap: 5px;
+        margin: 14px 0;
+      }
+
+      .meta {
+        margin: 0;
+      }
+
+      .watchlist {
+        display: grid;
+        gap: 10px;
+      }
+
+      .coin-card {
+        padding: 14px;
+        transition: border-color 180ms ease, transform 180ms ease;
+      }
+
+      .coin-card:hover {
+        border-color: var(--field-border);
+        transform: translateY(-1px);
+      }
+
+      .coin-head,
+      .coin-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .coin-head {
+        margin-bottom: 12px;
+      }
+
+      .pair {
+        display: grid;
+        gap: 3px;
+      }
+
+      .pair strong {
+        font-size: 1.05rem;
+      }
+
+      .pair span,
+      .label {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .price {
+        font-size: 1.25rem;
+        font-weight: 850;
+        text-align: right;
+      }
+
+      .details {
+        display: grid;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .value {
+        font-weight: 800;
+      }
+
+      .positive {
+        color: var(--green);
+      }
+
+      .negative {
+        color: var(--red);
+      }
+
+      .remove-button {
+        height: 36px;
+        width: 94px;
+        background: #fff7ed;
+        color: var(--danger);
+        border: 1px solid #fed7aa;
+      }
+
+      .remove-button:hover {
+        background: #ffedd5;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+        width: min(100%, 260px);
+      }
+
+      .track-button {
+        height: 36px;
+        background: var(--accent);
+      }
+
+      .track-button:hover {
+        background: var(--accent-dark);
+      }
+
+      .tracking-side-select {
+        width: 76px;
+        height: 36px;
+        padding: 0 8px;
+      }
+
+      .empty {
+        display: grid;
+        place-items: center;
+        gap: 8px;
+        min-height: 160px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .empty strong {
+        color: var(--text);
+        font-size: 1.15rem;
+      }
+
+      .tracked-section {
+        margin-top: 18px;
+        padding: 14px;
+        background: var(--dark-panel);
+        border: 1px solid var(--dark-line);
+        border-radius: 8px;
+        color: var(--dark-text);
+      }
+
+      .tracked-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .tracked-head h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        letter-spacing: 0;
+      }
+
+      .tracked-head .meta {
+        text-align: right;
+        color: var(--dark-muted);
+      }
+
+      .tracked-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .tracked-card {
+        padding: 14px;
+        background: var(--dark-card);
+        border: 1px solid var(--dark-line);
+        border-radius: 8px;
+        transition: transform 180ms ease, border-color 180ms ease;
+      }
+
+      .tracked-card:hover {
+        border-color: #3b4a60;
+        transform: translateY(-1px);
+      }
+
+      .tracked-card .pair span,
+      .tracked-card .label {
+        color: var(--dark-muted);
+      }
+
+      .tracked-card .details {
+        border-color: var(--dark-line);
+      }
+
+      .tracked-empty {
+        display: grid;
+        place-items: center;
+        gap: 8px;
+        min-height: 140px;
+        color: var(--dark-muted);
+        text-align: center;
+      }
+
+      .tracked-empty strong {
+        color: var(--dark-text);
+      }
+
+      .remove-tracking-button {
+        height: 36px;
+        background: #7f1d1d;
+      }
+
+      .remove-tracking-button:hover {
+        background: #991b1b;
+      }
+
+      .side-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 52px;
+        min-height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 0.74rem;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+      }
+
+      .side-badge.buy {
+        background: var(--green);
+      }
+
+      .side-badge.sell {
+        background: var(--danger);
+      }
+
+      .track-toast {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        z-index: 20;
+        padding: 13px 16px;
+        background: #0f172a;
+        border: 1px solid var(--dark-line);
+        border-radius: 8px;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+        color: #fff;
+        font-weight: 800;
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+
+      .track-toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .track-toast.success {
+        border-color: var(--green);
+      }
+
+      .track-toast.warning {
+        border-color: var(--danger);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Binance tracker</p>
+          <h1>Watchlist</h1>
+        </div>
+        <div class="top-actions">
+          <label class="theme-field" for="themeSelect">
+            Theme
+            <select id="themeSelect" aria-label="Choose theme">
+              <option value="light">White</option>
+              <option value="dark">Black</option>
+            </select>
+          </label>
+          <button class="refresh-button" id="refreshButton" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <form class="panel" id="coinForm">
+        <label for="coinInput">Coin symbol</label>
+        <div class="form-grid">
+          <input id="coinInput" type="text" autocomplete="off" placeholder="BTC" required />
+          <select id="quoteSelect" aria-label="Quote currency">
+            <option value="USDT">USDT</option>
+            <option value="FDUSD">FDUSD</option>
+            <option value="BTC">BTC</option>
+            <option value="ETH">ETH</option>
+            <option value="BNB">BNB</option>
+          </select>
+        </div>
+        <button class="add-button" type="submit">Add to Watchlist</button>
+        <p class="hint">Use BTC, ETH, SOL, or a full pair like BTCUSDT.</p>
+      </form>
+
+      <section class="status" aria-live="polite">
+        <p class="meta" id="statusText">Loading Binance prices...</p>
+        <p class="meta" id="timerText">Next refresh in 5:00</p>
+      </section>
+
+      <section class="watchlist" id="watchlist"></section>
+      <section class="panel empty" id="emptyState" hidden>
+        <strong>No coins yet</strong>
+        <span>Add a coin symbol to start tracking it.</span>
+      </section>
+
+      <section class="tracked-section" aria-labelledby="trackedTitle">
+        <div class="tracked-head">
+          <div>
+            <p class="eyebrow">Live positions</p>
+            <h2 id="trackedTitle">Tracked Coins</h2>
+          </div>
+          <p class="meta" id="trackedStatus">Updates every 15 seconds</p>
+        </div>
+
+        <section class="tracked-list" id="trackedCoinsList"></section>
+        <section class="tracked-empty" id="trackedEmpty">
+          <strong>No tracked coins yet</strong>
+          <span>Tap Track on any watchlist coin to save its entry price.</span>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const API_URLS = [
+        "https://api.binance.com/api/v3/ticker/24hr",
+        "https://api.binance.us/api/v3/ticker/24hr",
+      ];
+      const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+      const TRACK_REFRESH_INTERVAL_MS = 15 * 1000;
+      const STORAGE_KEY = "mobile-crypto-watchlist-symbols";
+      const TRACKED_STORAGE_KEY = "mobile-crypto-tracked-coins";
+      const THEME_STORAGE_KEY = "mobile-crypto-dashboard-theme";
+      const quoteAssets = ["USDT", "FDUSD", "USDC", "BUSD", "BTC", "ETH", "BNB"];
+
+      const defaultWatchlist = ["BTCUSDT", "ETHUSDT", "BNBUSDT"];
+      const form = document.querySelector("#coinForm");
+      const coinInput = document.querySelector("#coinInput");
+      const quoteSelect = document.querySelector("#quoteSelect");
+      const watchlistElement = document.querySelector("#watchlist");
+      const emptyState = document.querySelector("#emptyState");
+      const statusText = document.querySelector("#statusText");
+      const timerText = document.querySelector("#timerText");
+      const refreshButton = document.querySelector("#refreshButton");
+      const themeSelect = document.querySelector("#themeSelect");
+      const trackedCoinsList = document.querySelector("#trackedCoinsList");
+      const trackedEmpty = document.querySelector("#trackedEmpty");
+      const trackedStatus = document.querySelector("#trackedStatus");
+
+      let watchlist = loadWatchlist();
+      let trackedCoins = loadTrackedCoins();
+      let marketData = new Map();
+      let nextRefreshAt = Date.now() + REFRESH_INTERVAL_MS;
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        themeSelect.value = theme;
+      }
+
+      function loadTheme() {
+        return localStorage.getItem(THEME_STORAGE_KEY) || "light";
+      }
+
+      function saveTheme(theme) {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      }
+
+      function loadWatchlist() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) {
+          return defaultWatchlist;
+        }
+
+        try {
+          const symbols = JSON.parse(saved);
+          return Array.isArray(symbols) && symbols.length ? symbols : defaultWatchlist;
+        } catch {
+          return defaultWatchlist;
+        }
+      }
+
+      function saveWatchlist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
+      }
+
+      function loadTrackedCoins() {
+        const saved = localStorage.getItem(TRACKED_STORAGE_KEY);
+
+        if (!saved) {
+          return [];
+        }
+
+        try {
+          const coins = JSON.parse(saved);
+          return Array.isArray(coins) ? coins : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveTrackedCoins() {
+        localStorage.setItem(TRACKED_STORAGE_KEY, JSON.stringify(trackedCoins));
+      }
+
+      function normalizePair(coin, quote) {
+        const cleanedCoin = coin.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+        if (cleanedCoin.endsWith(quote)) {
+          return cleanedCoin;
+        }
+
+        return `${cleanedCoin}${quote}`;
+      }
+
+      function formatNumber(value, maximumFractionDigits = 8) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return "-";
+        }
+
+        return new Intl.NumberFormat("en-US", {
+          maximumFractionDigits,
+        }).format(number);
+      }
+
+      function formatPercent(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return "-";
+        }
+
+        const sign = number > 0 ? "+" : "";
+        return `${sign}${number.toFixed(2)}%`;
+      }
+
+      function getCoinName(symbol) {
+        const quote = quoteAssets.find((asset) => symbol.endsWith(asset));
+        return quote ? symbol.slice(0, -quote.length) : symbol;
+      }
+
+      function getNumber(value) {
+        const number = Number(value);
+        return Number.isFinite(number) ? number : 0;
+      }
+
+      function calculateProfitLoss(entryPrice, currentPrice, trackingSide) {
+        const entry = getNumber(entryPrice);
+        const current = getNumber(currentPrice);
+
+        if (!entry) {
+          return { amount: 0, percent: 0 };
+        }
+
+        if (trackingSide === "sell") {
+          return {
+            amount: entry - current,
+            percent: ((entry - current) / entry) * 100,
+          };
+        }
+
+        return {
+          amount: current - entry,
+          percent: ((current - entry) / entry) * 100,
+        };
+      }
+
+      function normalizeTrackingSide(trackingSide) {
+        return trackingSide === "sell" ? "sell" : "buy";
+      }
+
+      function getTrackingId(symbol, trackingSide, trackedAt = Date.now()) {
+        return `${symbol}-${trackingSide}-${trackedAt}`;
+      }
+
+      function normalizeTrackedCoin(coin) {
+        const trackingSide = normalizeTrackingSide(coin.trackingSide);
+        const trackedAt = coin.trackedAt || Date.parse(coin.startedAt) || Date.now();
+        const symbol = coin.symbol;
+
+        return {
+          id: coin.id || getTrackingId(symbol, trackingSide, trackedAt),
+          name: coin.name || coin.coinName || getCoinName(symbol),
+          symbol,
+          entryPrice: getNumber(coin.entryPrice),
+          currentPrice: getNumber(coin.currentPrice || coin.entryPrice),
+          trackingSide,
+          trackedAt,
+        };
+      }
+
+      function showToast(message, type = "success") {
+        let toast = document.querySelector("#trackToast");
+
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "trackToast";
+          toast.className = "track-toast";
+          document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+        toast.className = `track-toast ${type} show`;
+
+        window.clearTimeout(showToast.timeoutId);
+        showToast.timeoutId = window.setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function renderWatchlist() {
+        watchlistElement.innerHTML = "";
+        emptyState.hidden = watchlist.length > 0;
+
+        for (const symbol of watchlist) {
+          const data = marketData.get(symbol);
+          const change = data ? Number(data.priceChangePercent) : 0;
+          const card = document.createElement("article");
+          card.className = "coin-card";
+
+          card.innerHTML = `
+            <div class="coin-head">
+              <div class="pair">
+                <strong>${symbol}</strong>
+                <span>Binance spot</span>
+              </div>
+              <div class="price">${data ? formatNumber(data.lastPrice) : "Loading..."}</div>
+            </div>
+            <div class="details">
+              <div class="coin-row">
+                <span class="label">24h Change</span>
+                <span class="value ${change >= 0 ? "positive" : "negative"}">${data ? formatPercent(change) : "-"}</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">24h High</span>
+                <span class="value">${data ? formatNumber(data.highPrice) : "-"}</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">24h Low</span>
+                <span class="value">${data ? formatNumber(data.lowPrice) : "-"}</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">Action</span>
+                <div class="action-buttons">
+                  <select class="tracking-side-select" data-symbol="${symbol}" aria-label="Tracking side for ${symbol}">
+                    <option value="buy">BUY</option>
+                    <option value="sell">SELL</option>
+                  </select>
+                  <button class="track-button" type="button" data-symbol="${symbol}" ${data ? "" : "disabled"}>Track</button>
+                  <button class="remove-button" type="button" data-symbol="${symbol}">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          watchlistElement.appendChild(card);
+        }
+      }
+
+      async function fetchMarketData() {
+        statusText.textContent = "Refreshing Binance prices...";
+        refreshButton.disabled = true;
+
+        try {
+          const response = await fetchFirstAvailableTicker();
+          const tickers = await response.json();
+          marketData = new Map(tickers.map((ticker) => [ticker.symbol, ticker]));
+          nextRefreshAt = Date.now() + REFRESH_INTERVAL_MS;
+          statusText.textContent = `Updated ${new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })}`;
+          renderWatchlist();
+          updateTrackedValues();
+        } catch (error) {
+          statusText.textContent = "Could not load Binance data. Check internet access and try refresh.";
+          console.error(error);
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      async function fetchFirstAvailableTicker() {
+        let lastError;
+
+        for (const url of API_URLS) {
+          try {
+            const response = await fetch(url);
+
+            if (response.ok) {
+              return response;
+            }
+
+            lastError = new Error(`${url} returned ${response.status}`);
+          } catch (error) {
+            lastError = error;
+          }
+        }
+
+        throw lastError;
+      }
+
+      function addCoin(symbol) {
+        if (!symbol) {
+          return;
+        }
+
+        if (!marketData.has(symbol)) {
+          statusText.textContent = `${symbol} was not found on Binance spot markets.`;
+          return;
+        }
+
+        if (watchlist.includes(symbol)) {
+          statusText.textContent = `${symbol} is already in your watchlist.`;
+          return;
+        }
+
+        watchlist = [...watchlist, symbol];
+        saveWatchlist();
+        renderWatchlist();
+        statusText.textContent = `${symbol} added to your watchlist.`;
+      }
+
+      function removeCoin(symbol) {
+        watchlist = watchlist.filter((item) => item !== symbol);
+        saveWatchlist();
+        renderWatchlist();
+        statusText.textContent = `${symbol} removed from your watchlist.`;
+      }
+
+      function trackCoin(symbol, trackingSide = "buy") {
+        const normalizedSide = normalizeTrackingSide(trackingSide);
+        const sideLabel = normalizedSide.toUpperCase();
+
+        if (trackedCoins.some((coin) => coin.symbol === symbol && coin.trackingSide === normalizedSide)) {
+          showToast(`${symbol} ${sideLabel} already being tracked.`, "warning");
+          return;
+        }
+
+        const data = marketData.get(symbol);
+
+        if (!data) {
+          showToast(`Price data for ${symbol} is still loading.`, "warning");
+          return;
+        }
+
+        const trackedAt = Date.now();
+
+        trackedCoins = [
+          ...trackedCoins,
+          {
+            id: getTrackingId(symbol, normalizedSide, trackedAt),
+            name: getCoinName(symbol),
+            symbol,
+            entryPrice: getNumber(data.lastPrice),
+            currentPrice: getNumber(data.lastPrice),
+            trackingSide: normalizedSide,
+            trackedAt,
+          },
+        ];
+
+        saveTrackedCoins();
+        renderTrackedCoins();
+        showToast(`${symbol} ${sideLabel} tracking started.`, "success");
+      }
+
+      function removeTrackedCoin(id) {
+        const coin = trackedCoins.find((item) => item.id === id);
+        trackedCoins = trackedCoins.filter((item) => item.id !== id);
+        saveTrackedCoins();
+        renderTrackedCoins();
+        showToast(`${coin?.symbol || "Coin"} tracking removed.`, "warning");
+      }
+
+      function renderTrackedCoins() {
+        trackedCoinsList.innerHTML = "";
+        trackedEmpty.hidden = trackedCoins.length > 0;
+
+        for (const coin of trackedCoins) {
+          const card = document.createElement("article");
+          card.className = "tracked-card";
+          card.dataset.id = coin.id;
+          card.innerHTML = `
+            <div class="coin-head">
+              <div class="pair">
+                <strong>${coin.name}</strong>
+                <span>${coin.symbol}</span>
+              </div>
+              <div class="price" data-field="currentPrice">Loading...</div>
+            </div>
+            <div class="details">
+              <div class="coin-row">
+                <span class="label">Entry Price</span>
+                <span class="value">${formatNumber(coin.entryPrice)}</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">Tracking Side</span>
+                <span class="side-badge ${coin.trackingSide}">${coin.trackingSide.toUpperCase()}</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">24h Change</span>
+                <span class="value" data-field="change24h">-</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">P/L %</span>
+                <span class="value" data-field="profitLossPercent">-</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">P/L Amount</span>
+                <span class="value" data-field="profitLossAmount">-</span>
+              </div>
+              <div class="coin-row">
+                <span class="label">Started</span>
+                <span class="value">${new Date(coin.trackedAt).toLocaleString()}</span>
+              </div>
+              <button class="remove-tracking-button" type="button" data-id="${coin.id}">Remove Tracking</button>
+            </div>
+          `;
+
+          trackedCoinsList.appendChild(card);
+        }
+
+        updateTrackedValues();
+      }
+
+      function setValue(element, value, directionClass) {
+        element.textContent = value;
+        element.classList.remove("positive", "negative");
+
+        if (directionClass) {
+          element.classList.add(directionClass);
+        }
+      }
+
+      function updateTrackedValues() {
+        for (const coin of trackedCoins) {
+          const card = trackedCoinsList.querySelector(`[data-id="${coin.id}"]`);
+          const data = marketData.get(coin.symbol);
+
+          if (!card || !data) {
+            continue;
+          }
+
+          const currentPrice = getNumber(data.lastPrice);
+          const change24h = getNumber(data.priceChangePercent);
+          const profitLoss = calculateProfitLoss(coin.entryPrice, currentPrice, coin.trackingSide);
+          const profitClass = profitLoss.percent >= 0 ? "positive" : "negative";
+          coin.currentPrice = currentPrice;
+
+          setValue(card.querySelector('[data-field="currentPrice"]'), formatNumber(currentPrice), null);
+          setValue(card.querySelector('[data-field="change24h"]'), formatPercent(change24h), change24h >= 0 ? "positive" : "negative");
+          setValue(card.querySelector('[data-field="profitLossPercent"]'), formatPercent(profitLoss.percent), profitClass);
+          setValue(card.querySelector('[data-field="profitLossAmount"]'), formatNumber(profitLoss.amount), profitClass);
+        }
+
+        if (trackedCoins.length) {
+          saveTrackedCoins();
+        }
+      }
+
+      async function refreshTrackedPrices() {
+        if (!trackedCoins.length) {
+          return;
+        }
+
+        try {
+          const response = await fetchFirstAvailableTicker();
+          const tickers = await response.json();
+          marketData = new Map(tickers.map((ticker) => [ticker.symbol, ticker]));
+          updateTrackedValues();
+          trackedStatus.textContent = `Tracked updated ${new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })}`;
+        } catch (error) {
+          trackedStatus.textContent = "Could not update tracked prices.";
+          console.error(error);
+        }
+      }
+
+      function updateTimer() {
+        const remaining = Math.max(0, nextRefreshAt - Date.now());
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        timerText.textContent = `Next refresh in ${minutes}:${seconds.toString().padStart(2, "0")}`;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const symbol = normalizePair(coinInput.value, quoteSelect.value);
+
+        if (marketData.size === 0) {
+          await fetchMarketData();
+        }
+
+        addCoin(symbol);
+        coinInput.value = "";
+        coinInput.focus();
+      });
+
+      watchlistElement.addEventListener("click", (event) => {
+        const trackButton = event.target.closest(".track-button");
+        const removeButton = event.target.closest(".remove-button");
+
+        if (trackButton) {
+          const sideSelect = watchlistElement.querySelector(`.tracking-side-select[data-symbol="${trackButton.dataset.symbol}"]`);
+          trackCoin(trackButton.dataset.symbol, sideSelect?.value || "buy");
+        }
+
+        if (removeButton) {
+          removeCoin(removeButton.dataset.symbol);
+        }
+      });
+
+      trackedCoinsList.addEventListener("click", (event) => {
+        const button = event.target.closest(".remove-tracking-button");
+
+        if (button) {
+          removeTrackedCoin(button.dataset.id);
+        }
+      });
+
+      themeSelect.addEventListener("change", (event) => {
+        applyTheme(event.target.value);
+        saveTheme(event.target.value);
+      });
+
+      refreshButton.addEventListener("click", fetchMarketData);
+
+      applyTheme(loadTheme());
+      trackedCoins = trackedCoins.map(normalizeTrackedCoin);
+      saveTrackedCoins();
+      renderWatchlist();
+      renderTrackedCoins();
+      fetchMarketData();
+      setInterval(fetchMarketData, REFRESH_INTERVAL_MS);
+      setInterval(refreshTrackedPrices, TRACK_REFRESH_INTERVAL_MS);
+      setInterval(updateTimer, 1000);
+    </script>
+  </body>
+</html>

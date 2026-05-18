@@ -1,0 +1,237 @@
+.tracked-panel {
+  margin-top: 22px;
+  padding: 24px;
+  background: var(--tracked-panel, #ffffff);
+  border: 1px solid var(--tracked-line, var(--line));
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  color: var(--tracked-text, var(--text));
+}
+
+:root {
+  --tracked-panel: #ffffff;
+  --tracked-row: #f8fafc;
+  --tracked-line: #d7dde5;
+  --tracked-text: #17202a;
+  --tracked-muted: #667085;
+}
+
+[data-theme="dark"] {
+  --tracked-panel: #101828;
+  --tracked-row: #182230;
+  --tracked-line: #263244;
+  --tracked-text: #f8fafc;
+  --tracked-muted: #98a2b3;
+}
+
+.tracked-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.tracked-header h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  letter-spacing: 0;
+}
+
+.tracked-header p:last-child {
+  margin: 0;
+  color: var(--tracked-muted);
+  font-size: 0.9rem;
+}
+
+.tracked-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--tracked-line);
+  border-radius: 8px;
+}
+
+.tracked-table {
+  width: 100%;
+  min-width: 1060px;
+  border-collapse: collapse;
+}
+
+.tracked-table th,
+.tracked-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--tracked-line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tracked-table th {
+  background: var(--tracked-row);
+  color: var(--tracked-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tracked-table td {
+  color: var(--tracked-text);
+  font-weight: 650;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.tracked-table tr {
+  transition: background 180ms ease;
+}
+
+.tracked-table tr:hover {
+  background: var(--tracked-row);
+}
+
+.track-button {
+  height: 34px;
+  margin-right: 8px;
+  background: #0f766e;
+  padding: 0 12px;
+}
+
+.tracking-side-select {
+  width: 74px;
+  height: 34px;
+  margin-right: 8px;
+  padding: 0 8px;
+}
+
+.track-button:hover {
+  background: #115e59;
+}
+
+.side-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.side-badge.buy {
+  background: #15803d;
+}
+
+.side-badge.sell {
+  background: #c2410c;
+}
+
+.remove-tracking-button {
+  height: 34px;
+  background: #7f1d1d;
+  color: #fff;
+  padding: 0 12px;
+}
+
+.remove-tracking-button:hover {
+  background: #991b1b;
+}
+
+.tracked-empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 160px;
+  color: var(--tracked-muted);
+  text-align: center;
+}
+
+.tracked-empty strong {
+  color: var(--tracked-text);
+  font-size: 1.1rem;
+}
+
+.track-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 20;
+  max-width: min(320px, calc(100% - 40px));
+  padding: 13px 16px;
+  background: #0f172a;
+  border: 1px solid #263244;
+  border-radius: 8px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.track-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.track-toast.success {
+  border-color: #15803d;
+}
+
+.track-toast.warning {
+  border-color: #c2410c;
+}
+
+@media (max-width: 820px) {
+  .tracked-panel {
+    padding: 18px;
+  }
+
+  .tracked-header {
+    display: grid;
+  }
+
+  .tracked-table {
+    min-width: 0;
+  }
+
+  .tracked-table thead {
+    display: none;
+  }
+
+  .tracked-table,
+  .tracked-table tbody,
+  .tracked-table tr,
+  .tracked-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .tracked-table tr {
+    padding: 12px;
+    border-bottom: 1px solid var(--tracked-line);
+  }
+
+  .tracked-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .tracked-table td::before {
+    content: attr(data-label);
+    color: var(--tracked-muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .remove-tracking-button {
+    width: auto;
+  }
+}

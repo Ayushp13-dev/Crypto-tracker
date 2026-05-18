@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crypto Watchlist</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="tracking.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="watchlist-panel" aria-labelledby="page-title">
+        <div class="header-row">
+          <div>
+            <p class="eyebrow">Binance market tracker</p>
+            <h1 id="page-title">Crypto Watchlist</h1>
+          </div>
+          <div class="header-actions">
+            <label class="theme-field" for="themeSelect">
+              <span>Theme</span>
+              <select id="themeSelect" aria-label="Choose theme">
+                <option value="light">White</option>
+                <option value="dark">Black</option>
+              </select>
+            </label>
+            <button class="secondary-button" id="refreshButton" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <form class="add-form" id="coinForm">
+          <label for="coinInput">Coin symbol</label>
+          <div class="form-row">
+            <input
+              id="coinInput"
+              name="coin"
+              type="text"
+              autocomplete="off"
+              placeholder="BTC, ETH, SOL"
+              required
+            />
+            <select id="quoteSelect" name="quote" aria-label="Quote currency">
+              <option value="USDT">USDT</option>
+              <option value="FDUSD">FDUSD</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+              <option value="BNB">BNB</option>
+            </select>
+            <button type="submit">Add</button>
+          </div>
+          <p class="hint">Type only the coin name, for example BTC. The quote currency is added automatically.</p>
+        </form>
+
+        <div class="status-row">
+          <p id="statusText">Loading Binance prices...</p>
+          <p id="timerText">Next refresh in 5:00</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Last Price</th>
+                <th>24h Change</th>
+                <th>24h High</th>
+                <th>24h Low</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="watchlistBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <strong>No coins yet</strong>
+            <span>Add a coin symbol to start tracking it.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tracked-panel" aria-labelledby="tracked-title">
+        <div class="tracked-header">
+          <div>
+            <p class="eyebrow">Live positions</p>
+            <h2 id="tracked-title">Tracked Coins</h2>
+          </div>
+          <p id="trackedStatus">Updates every 15 seconds</p>
+        </div>
+
+        <div class="tracked-table-wrap">
+          <table class="tracked-table">
+            <thead>
+              <tr>
+                <th>Coin Name</th>
+                <th>Symbol</th>
+                <th>Entry Price</th>
+                <th>Current Price</th>
+                <th>Tracking Side</th>
+                <th>24h Change</th>
+                <th>P/L %</th>
+                <th>P/L Amount</th>
+                <th>Tracking Start</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="trackedCoinsBody"></tbody>
+          </table>
+          <div class="tracked-empty" id="trackedEmpty">
+            <strong>No tracked coins yet</strong>
+            <span>Click Track on any watchlist coin to save its entry price.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="script.js"></script>
+    <script src="apiService.js"></script>
+    <script src="storage.js"></script>
+    <script src="tracking.js"></script>
+  </body>
+</html>
